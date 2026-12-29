@@ -1,0 +1,14 @@
+# Cloudflare config for neon-sign-v2.
+# Source: celadyn/curios, NPX/neon-sign-v2. Published as a
+# static-assets-only Worker at
+# https://neon-sign-v2.davidsrichmond.workers.dev/
+name = "neon-sign-v2"
+compatibility_date = "2026-12-01"
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "./dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "single-page-application"

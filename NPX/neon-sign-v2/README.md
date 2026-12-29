@@ -13,10 +13,16 @@ Then open http://localhost:5173/
 
 Other commands: `npm run build` (outputs `dist/`), `npm run preview`, `npm run lint`.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers)
 
-- Manual: `npm run build`, then drag the `dist/` folder into a Pages project (Assets upload).
-- From git: set root directory to `NPX/neon-sign-pure`, build command `npm run build`, output directory `dist`.
+Published as a static-assets-only Worker:
+https://neon-sign-v2.davidsrichmond.workers.dev/
+
+- With wrangler: `npm run build`, then `npx wrangler deploy`
+  (config in `wrangler.toml`, assets from `dist/`).
+- From git (Workers Builds): set root directory to
+  `NPX/neon-sign-v2`, build command `npm run build`, deploy command
+  `npx wrangler deploy`.
 
 No custom response headers needed — the WebP exporter uses the single-threaded `@ffmpeg/core` (loaded at runtime from jsDelivr CDN), not `core-mt`, so SharedArrayBuffer/cross-origin isolation is not required.
 
