@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>neon-sign v2</title>
+  </head>
+  <body>
+    <div id="root" class="h-screen bg-gray-900 flex overflow-hidden">
+      <!-- Left column -->
+      <div class="w-80 min-w-80 flex flex-col border-r border-gray-700 overflow-hidden">
+        <div class="flex justify-between items-center px-4 pt-4 pb-2">
+          <h1 class="text-xl font-bold text-white">Neon Sign v2</h1>
+          <div class="flex gap-1">
+            <button id="btnUndo" title="Undo (Ctrl+Z)" class="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition disabled:opacity-30">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button id="btnRedo" title="Redo (Ctrl+Y)" class="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition disabled:opacity-30">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+            </button>
+            <button id="btnReset" title="Reset project" class="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tools bar -->
+        <div id="toolsBar" class="flex gap-1 px-4 pb-2 border-b border-gray-700"></div>
+
+        <!-- Layers panel -->
+        <div id="layersPanel" class="flex flex-col overflow-hidden" style="height: 220px">
+          <div class="px-4 pt-2 pb-1 flex items-center justify-between">
+            <span class="text-sm font-bold text-white">Layers</span>
+            <div class="flex gap-1">
+              <button id="btnNewLayer" class="px-2 py-0.5 text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 rounded transition" title="New empty layer">+ Layer</button>
+              <button id="btnCopyLayer" class="px-2 py-0.5 text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 rounded transition disabled:opacity-40" title="Duplicate selected layer">Copy</button>
+            </div>
+          </div>
+          <div id="layersList" class="flex-1 overflow-y-auto px-2 pb-1 space-y-1"></div>
+          <div class="resizer h-2 mx-2 mb-1 rounded bg-gray-700 hover:bg-cyan-600 cursor-row-resize" data-target="layersPanel"></div>
+        </div>
+
+        <!-- Animation Order panel -->
+        <div id="animPanel" class="flex flex-col overflow-hidden" style="height: 200px">
+          <div class="px-4 pt-2 pb-1 flex items-center justify-between">
+            <span class="text-sm font-bold text-white">Animation Order</span>
+            <button id="btnInsertPause" class="px-2 py-0.5 text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 rounded transition">+ Pause</button>
+          </div>
+          <div id="animList" class="flex-1 overflow-y-auto px-2 pb-1 space-y-1"></div>
+          <div class="resizer h-2 mx-2 mb-1 rounded bg-gray-700 hover:bg-cyan-600 cursor-row-resize" data-target="animPanel"></div>
+        </div>
+
+        <!-- Global settings -->
+        <div class="flex-1 overflow-y-auto px-4 pb-4">
+          <div class="pt-3 border-t border-gray-700 space-y-4">
+            <h2 class="text-sm font-bold text-white">Global</h2>
+
+            <div>
+              <label for="ctl-preset" class="block text-gray-300 text-xs mb-1">Canvas Size</label>
+              <select id="ctl-preset" class="w-full px-2 py-1.5 bg-gray-700 text-white rounded text-sm">
+                <option value="square">Square (400x400)</option>
+                <option value="wide">Wide (600x300)</option>
+                <option value="tall">Tall (300x600)</option>
+                <option value="custom">Custom</option>
+              </select>
+              <div id="customSize" class="hidden mt-2 flex gap-2">
+                <input id="ctl-width" type="number" min="64" max="1200" class="w-1/2 px-2 py-1 bg-gray-700 text-white rounded text-sm" placeholder="W" />
+                <input id="ctl-height" type="number" min="64" max="1200" class="w-1/2 px-2 py-1 bg-gray-700 text-white rounded text-sm" placeholder="H" />
+              </div>
+            </div>
+
+            <div>
+              <label for="ctl-animSpeed" class="block text-gray-300 text-xs mb-1">Animation Speed: <span id="lbl-animSpeed">500</span>ms</label>
+              <input id="ctl-animSpeed" type="range" min="50" max="2000" step="50" class="w-full" />
+            </div>
+
+            <div>
+              <label for="ctl-offColor" class="block text-gray-300 text-xs mb-1">Off Color</label>
+              <div class="flex gap-2">
+                <input id="ctl-offColor" type="color" class="w-12 h-8 rounded cursor-pointer" />
+                <input id="ctl-offColorText" type="text" class="flex-1 px-2 py-1 bg-gray-700 text-white rounded text-sm" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-2 text-gray-300 text-xs">
+                <input id="ctl-blink" type="checkbox" class="accent-cyan-500" /> Final blink
+              </label>
+              <input id="ctl-blinkCount" type="number" min="1" max="10" class="w-16 px-2 py-1 bg-gray-700 text-white rounded text-sm" />
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <div class="flex gap-2">
+                <select id="ctl-format" class="flex-1 px-2 py-1.5 bg-gray-700 text-white rounded text-xs">
+                  <option value="apng">Animated APNG</option>
+                  <option value="webp">Animated WebP</option>
+                  <option value="frames">PNG frames (.zip)</option>
+                </select>
+                <select id="ctl-size" class="w-24 px-2 py-1.5 bg-gray-700 text-white rounded text-xs">
+                  <option value="64">64px</option>
+                  <option value="128" selected>128px</option>
+                  <option value="256">256px</option>
+                  <option value="512">512px</option>
+                  <option value="native">Native</option>
+                </select>
+              </div>
+              <button id="btnExport" class="w-full px-4 py-2 bg-pink-600 hover:bg-pink-700 disabled:bg-gray-600 text-white rounded transition text-sm"><span id="lbl-btnExport">Export</span></button>
+              <button id="btnAnim" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition text-sm">Pause Animation</button>
+              <button id="btnDownload" class="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded transition text-sm">Download Current Frame (PNG)</button>
+              <div class="flex gap-2">
+                <button id="btnSave" class="flex-1 px-3 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded transition text-sm">Save Project</button>
+                <button id="btnLoad" class="flex-1 px-3 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded transition text-sm">Load Project</button>
+              </div>
+              <input id="fileInput" type="file" accept=".json" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right area -->
+      <div id="canvasArea" class="flex-1 p-8 bg-gray-950 overflow-y-auto">
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="bg-black rounded-lg p-8">
+            <h3 class="text-white text-center mb-4 text-lg font-bold">Canvas</h3>
+            <div class="flex justify-center">
+              <div id="canvasWrap" class="relative inline-block">
+                <canvas id="mainCanvas" class="border border-gray-600" style="image-rendering: crisp-edges;"></canvas>
+              </div>
+            </div>
+            <p class="text-gray-500 text-xs text-center mt-3" id="hintText">Select tool: click to select, drag to move, handles to transform. Double-click text to edit, paths to edit anchors.</p>
+          </div>
+
+          <div class="bg-gray-800 rounded-lg p-6">
+            <h3 class="text-white text-center mb-6 text-lg font-bold">Emoji Size Previews</h3>
+            <div class="flex gap-8 items-center justify-center">
+              <div class="text-center">
+                <p class="text-gray-300 text-sm mb-3 font-semibold">128px</p>
+                <div class="bg-black p-3 rounded inline-block border-2 border-gray-700">
+                  <canvas id="preview128" width="128" height="128" style="image-rendering: auto; display: block;"></canvas>
+                </div>
+              </div>
+              <div class="text-center">
+                <p class="text-gray-300 text-sm mb-3 font-semibold">64px</p>
+                <div class="bg-black p-3 rounded inline-block border-2 border-gray-700">
+                  <canvas id="preview64" width="64" height="64" style="image-rendering: auto; display: block;"></canvas>
+                </div>
+              </div>
+              <div class="text-center">
+                <p class="text-gray-300 text-sm mb-3 font-semibold">32px</p>
+                <div class="bg-black p-3 rounded inline-block border-2 border-gray-700">
+                  <canvas id="preview32" width="32" height="32" style="image-rendering: auto; display: block;"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="infoPanel" class="fixed z-50 hidden w-64 bg-gray-800/95 border border-gray-600 rounded-lg p-3 shadow-xl text-sm" style="top: 16px; right: 16px;"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
